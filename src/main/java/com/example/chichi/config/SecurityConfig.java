@@ -52,7 +52,7 @@ public class SecurityConfig {
             "/connect",
             "/api/songs/*/like",
             "/api/songs/like",
-            "/api/songs/*/play"
+            "/api/playback"
     };
     private final String[] ADMIN_LIST = {
             "/admin/**"
