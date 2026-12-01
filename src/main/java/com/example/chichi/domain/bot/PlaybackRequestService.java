@@ -26,7 +26,7 @@ public class PlaybackRequestService {
                 ? request.title() + " " + request.uploader()
                 : request.title();
         try {
-            String payload = objectMapper.writeValueAsString(PlaybackCommand.playback(discordId, query));
+            String payload = objectMapper.writeValueAsString(PlaybackCommand.playback(discordId, query, request.videoId()));
             redisTemplate.opsForList().leftPush(queueKey, payload);
         } catch (JsonProcessingException e) {
             throw new ApiException(ExceptionType.SERVER_ERROR);

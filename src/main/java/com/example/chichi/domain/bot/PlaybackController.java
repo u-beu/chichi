@@ -6,7 +6,6 @@ import com.example.chichi.global.ApiResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
@@ -17,9 +16,8 @@ public class PlaybackController {
 
     private final PlaybackRequestService playbackRequestService;
 
-    @PostMapping("/api/songs/{song-id}/play")
-    public ResponseEntity<ApiResponse<String>> requestPlayback(@PathVariable("song-id") Long songId,
-                                                               @RequestBody @Valid PlaybackRequest request,
+    @PostMapping("/api/playback")
+    public ResponseEntity<ApiResponse<String>> requestPlayback(@RequestBody @Valid PlaybackRequest request,
                                                                @AuthUserDiscordId Long discordId) {
         playbackRequestService.requestPlayback(discordId, request);
         return ResponseEntity.ok(

@@ -27,6 +27,7 @@ public class SongRepositoryImpl implements SongRepositoryCustom {
                         song.title,
                         song.uploader,
                         song.image,
+                        song.videoId,
                         Expressions.asBoolean(false)
                 ))
                 .from(song)
@@ -39,6 +40,7 @@ public class SongRepositoryImpl implements SongRepositoryCustom {
                         song.title(),
                         song.uploader(),
                         song.image(),
+                        song.videoId(),
                         likedSongIds.contains(song.songId())
                 ))
                 .collect(Collectors.toSet());
@@ -53,6 +55,7 @@ public class SongRepositoryImpl implements SongRepositoryCustom {
                         song.title,
                         song.uploader,
                         song.image,
+                        song.videoId,
                         Expressions.asBoolean(true)
                 ))
                 .from(song)

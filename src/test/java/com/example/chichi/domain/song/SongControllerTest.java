@@ -248,9 +248,9 @@ class SongControllerTest {
     @WithMockUser
     void getRecentPlayedSongList() throws Exception {
         List<SongListResponse.SongSimpleResponse> list =
-                List.of(new SongListResponse.SongSimpleResponse(1L, "test-title1", "test-uploader1", "test-image1", false),
-                        new SongListResponse.SongSimpleResponse(2L, "test-title2", "test-uploader2", "test-image2", false),
-                        new SongListResponse.SongSimpleResponse(3L, "test-title3", "test-uploader3", "test-image3", false));
+                List.of(new SongListResponse.SongSimpleResponse(1L, "test-title1", "test-uploader1", "test-image1", "test-videoId", false),
+                        new SongListResponse.SongSimpleResponse(2L, "test-title2", "test-uploader2", "test-image2", "test-videoId", false),
+                        new SongListResponse.SongSimpleResponse(3L, "test-title3", "test-uploader3", "test-image3", "test-videoId", false));
         SongListResponse response = new SongListResponse(list, new SongListResponse.Meta(list.size(), 30));
         given(songService.getRecentPlayedSongList(eq(TEST_AUTH_USER_ID))).willReturn(response);
 
@@ -303,9 +303,9 @@ class SongControllerTest {
     @WithMockUser
     void getLikedSongList() throws Exception {
         List<SongListResponse.SongSimpleResponse> list =
-                List.of(new SongListResponse.SongSimpleResponse(1L, "test-title1", "test-uploader1", "test-image1", true),
-                        new SongListResponse.SongSimpleResponse(2L, "test-title2", "test-uploader2", "test-image2", true),
-                        new SongListResponse.SongSimpleResponse(3L, "test-title3", "test-uploader3", "test-image3", true));
+                List.of(new SongListResponse.SongSimpleResponse(1L, "test-title1", "test-uploader1", "test-image1", "test-videoId", true),
+                        new SongListResponse.SongSimpleResponse(2L, "test-title2", "test-uploader2", "test-image2", "test-videoId", true),
+                        new SongListResponse.SongSimpleResponse(3L, "test-title3", "test-uploader3", "test-image3", "test-videoId", true));
         SongListResponse response = new SongListResponse(list, new SongListResponse.Meta(list.size(), list.size()));
         given(songService.getLikedSongList(eq(TEST_AUTH_USER_ID))).willReturn(response);
 

@@ -59,8 +59,8 @@ class RecommendServiceTest {
     void getRecommendations_withLikedSongs() {
         Long userId = 1L;
         List<SongListResponse.SongSimpleResponse> liked = List.of(
-                new SongListResponse.SongSimpleResponse(1L, "title1", "uploader1", null, true),
-                new SongListResponse.SongSimpleResponse(2L, "title2", "uploader2", null, true));
+                new SongListResponse.SongSimpleResponse(1L, "title1", "uploader1", null, "test-videoId", true),
+                new SongListResponse.SongSimpleResponse(2L, "title2", "uploader2", null, "test-videoId", true));
         given(songService.getLikedSongList(userId))
                 .willReturn(new SongListResponse(liked, new SongListResponse.Meta(2, 2)));
 

@@ -262,8 +262,8 @@ class SongServiceTest {
         given(songLikeRepository.findLikedSongScoresByUserIdFromDB(eq(userId))).willReturn(Collections.emptySet());
 
         Set<SongListResponse.SongSimpleResponse> simpleSongs = Set.of(
-                new SongListResponse.SongSimpleResponse(songId1, "test-title", "test-uploader", "test-image", true),
-                new SongListResponse.SongSimpleResponse(songId2, "test-title", "test-uploader", "test-image", true));
+                new SongListResponse.SongSimpleResponse(songId1, "test-title", "test-uploader", "test-image", "test-videoId", true),
+                new SongListResponse.SongSimpleResponse(songId2, "test-title", "test-uploader", "test-image", "test-videoId", true));
         given(songRepository.findRecentSongSimplesByIds(eq(recentSongIds), eq(Set.of(songId1)))).willReturn(simpleSongs);
 
         SongListResponse response = songService.getRecentPlayedSongList(userId);
@@ -345,8 +345,8 @@ class SongServiceTest {
                 ));
 
         Set<SongListResponse.SongSimpleResponse> simpleSongs = Set.of(
-                new SongListResponse.SongSimpleResponse(songId1, "test-title1", "test-uploader1", "test-image1", true),
-                new SongListResponse.SongSimpleResponse(songId2, "test-title2", "test-uploader2", "test-image2", true));
+                new SongListResponse.SongSimpleResponse(songId1, "test-title1", "test-uploader1", "test-image1", "test-videoId", true),
+                new SongListResponse.SongSimpleResponse(songId2, "test-title2", "test-uploader2", "test-image2", "test-videoId", true));
         given(songRepository.findLikedSongSimplesByIds(eq(List.of(songId2, songId1)))).willReturn(simpleSongs);
 
         SongListResponse response = songService.getLikedSongList(userId);

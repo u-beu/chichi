@@ -1,4 +1,4 @@
-// "Discord 재생" 버튼: 음성채널 안내 -> "들어갔어요" 확인 후 재생 요청(POST /api/songs/{id}/play).
+// "Discord 재생" 버튼: 음성채널 안내 -> "들어갔어요" 확인 후 재생 요청(POST /api/playback).
 (function () {
     const dialog = document.getElementById('play-dialog');
     const songLabel = document.getElementById('play-dialog-song');
@@ -16,13 +16,13 @@
     }
 
     function requestPlayback(song) {
-        fetch(`/api/songs/${song.songId}/play`, {
+        fetch('/api/playback', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
                 [csrfHeader]: csrfToken
             },
-            body: JSON.stringify({title: song.title, uploader: song.uploader})
+            body: JSON.stringify({title: song.title, uploader: song.uploader, videoId: song.videoId})
         })
             .then((response) => {
                 if (!response.ok) {
@@ -36,12 +36,12 @@
             });
     }
 
-    // 카드의 곡 정보 (제목/가수는 서버로 보낼 검색어로 사용)
+    // 카드의 곡 정보 (videoId로 직접 재생, 제목/가수는 fallback 검색어)
     function songOf(record) {
         const title = record.querySelector('.song-title');
         const uploader = record.querySelector('.song-uploader');
         return {
-            songId: record.dataset.songId || null,
+            videoId: record.dataset.videoId || null,
             title: title ? title.textContent.trim() : '',
             uploader: uploader ? uploader.textContent.trim() : ''
         };
@@ -78,7 +78,7 @@
         const song = pendingSong;
         pendingSong = null;
         dialog.close();
-        if (!song || !song.songId || !song.title) {
+        if (!song || !song.videoId || !song.title) {
             showToast('재생할 곡 정보를 찾을 수 없어요.');
             return;
         }

@@ -87,5 +87,9 @@ class SongRepositoryTest {
                 .filteredOn(e -> e.songId().equals(songId1))
                 .extracting(SongListResponse.SongSimpleResponse::liked)
                 .containsExactly(true);
+
+        assertThat(response)
+                .extracting(SongListResponse.SongSimpleResponse::videoId)
+                .containsExactlyInAnyOrder("test-videoId1", "test-videoId2");
     }
 }
