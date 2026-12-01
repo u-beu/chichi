@@ -1,6 +1,6 @@
 package com.example.chichi.config.auth;
 
-import com.example.chichi.domain.user.RoleType;
+import com.example.chichi.domain.user.entity.RoleType;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletResponse;
 

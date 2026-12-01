@@ -1,6 +1,6 @@
 package com.example.chichi.global.exception;
 
-import com.example.chichi.domain.web.PageController;
+import com.example.chichi.domain.page.PageController;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.Ordered;

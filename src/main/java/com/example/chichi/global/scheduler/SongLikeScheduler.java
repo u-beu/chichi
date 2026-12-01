@@ -1,6 +1,6 @@
 package com.example.chichi.global.scheduler;
 
-import com.example.chichi.domain.song.SongLike;
+import com.example.chichi.domain.song.entity.SongLike;
 import com.example.chichi.domain.song.repository.songlike.SongLikeRepository;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;

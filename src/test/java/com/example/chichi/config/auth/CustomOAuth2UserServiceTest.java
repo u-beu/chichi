@@ -1,8 +1,8 @@
 package com.example.chichi.config.auth;
 
-import com.example.chichi.domain.user.RoleType;
-import com.example.chichi.domain.user.User;
-import com.example.chichi.domain.user.UserRepository;
+import com.example.chichi.domain.user.entity.RoleType;
+import com.example.chichi.domain.user.entity.User;
+import com.example.chichi.domain.user.repository.UserRepository;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

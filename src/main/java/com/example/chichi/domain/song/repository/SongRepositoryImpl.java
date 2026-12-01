@@ -11,7 +11,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-import static com.example.chichi.domain.song.QSong.song;
+import static com.example.chichi.domain.song.entity.QSong.song;
 
 @RequiredArgsConstructor
 public class SongRepositoryImpl implements SongRepositoryCustom {

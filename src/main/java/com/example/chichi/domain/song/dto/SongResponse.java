@@ -1,6 +1,6 @@
 package com.example.chichi.domain.song.dto;
 
-import com.example.chichi.domain.song.Song;
+import com.example.chichi.domain.song.entity.Song;
 
 public record SongResponse(
         long songId,
