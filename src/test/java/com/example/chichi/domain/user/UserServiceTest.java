@@ -10,6 +10,8 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.mock.web.MockHttpServletResponse;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.util.*;
@@ -209,5 +211,22 @@ class UserServiceTest {
         assertThat(refreshCookie).isNotNull();
         assertThat(refreshCookie.getMaxAge()).isZero();
         assertThat(refreshCookie.getValue()).isEmpty();
+    }
+
+    /**
+     * [목적] GUEST 권한을 가진 사용자를 게스트로 판단하는지 확인한다.
+     *
+     * [검증]
+     * 1. GUEST 권한만 가진 인증 정보는 true를 반환한다.
+     * 2. USER 권한을 가진 인증 정보는 false를 반환한다.
+     */
+    @Test
+    @DisplayName("GUEST 권한이 있으면 게스트로 판단한다.")
+    void isGuest() {
+        var guest = new UsernamePasswordAuthenticationToken("u", null, List.of(new SimpleGrantedAuthority(RoleType.GUEST.getAuthority())));
+        var user = new UsernamePasswordAuthenticationToken("u", null, List.of(new SimpleGrantedAuthority(RoleType.USER.getAuthority())));
+
+        assertThat(userService.isGuest(guest)).isTrue();
+        assertThat(userService.isGuest(user)).isFalse();
     }
 }
