@@ -25,13 +25,19 @@
     - DB 저장 및 SSE 기반 UI 업데이트
     - DB 내 음원 분석 데이터 존재 여부 확인 후, 미존재 시 `chichi-bot` Worker로 분석 요청 메시지 Publish
   - **Audio Analysis Sync:** `chichi-bot` Worker의 PyTorch 분석 완료 메시지 수신 -> DB 저장
-  - **Queue Schema (Redis List, `chichi-bot` 문서 기준):**
-    - 발행(`LPUSH`) 재생 요청: `bot:commands` -> `{"action": "playback", "discordId", "query"}`
-    - 발행(`LPUSH`) 분석 요청: `worker:analysis-requests` -> `{"videoId"}`
-    - 소비 재생 기록: `spring:play-history` <- `{"title", "uploader", "image", "videoId", "discordId"}`
-    - 소비 재생 실패 알림: `spring:playback-failure` <- `{"discordId", "status"}` (status: `not_in_voice` / `video_too_long` / `search_failed` / `no_permission` / `connect_failed` / `playback_failed`)
-    - 소비 분석 결과: `spring:analysis-results` <- 성공 `{"videoId", "genre", "mood"}` / 실패 `{"videoId", "error"}`
-  - **통신 원칙:** `chichi-bot`과 REST 직접 통신 금지, Redis List 기반 메시지 버스만 사용
+  - **Queue Schema (Redis List):**
+    - 발행: `bot:commands` -> `{"action": "playback", "discordId", "query"}`
+    - 발행: `worker:analysis-requests` -> `{"videoId"}`
+    - 소비: `spring:play-history` <- `{"title", "uploader", "image", "videoId", "discordId"}`
+    - 소비: `spring:playback-failure` <- `{"discordId", "status"}` (`status`는 아래 6종)
+      - `not_in_voice`: 요청 시점 또는 검색 직후 사용자가 어느 길드의 음성 채널에도 없음
+      - `video_too_long`: 영상 길이가 `MAX_DURATION`(2시간) 초과
+      - `search_failed`: 그 외 곡 정보 조회 실패(검색 결과 없음, yt-dlp 오류, 라이브 영상 등)
+      - `no_permission`: 봇의 음성 채널 connect/speak 권한 없음
+      - `connect_failed`: 음성 채널 `connect()`/`move_to()` 실패
+      - `playback_failed`: 재생 시작 중 예외 또는 재생 중 ffmpeg 오류
+    - 소비: `spring:analysis-results` <- 성공 `{"videoId", "genre", "mood"}` / 실패 `{"videoId", "error"}`
+  - **통신 원칙:** `chichi-bot`과 Redis List 기반 메시지 버스만 사용
 
 ## Code Style & Architecture
 - **Layer Architecture:** 비즈니스 로직은 엄격히 Service 클래스에 작성 (Controller는 요청/응답 처리만 담당)
