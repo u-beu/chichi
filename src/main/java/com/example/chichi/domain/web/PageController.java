@@ -6,7 +6,7 @@ import com.example.chichi.domain.recommend.RecommendService;
 import com.example.chichi.domain.recommend.dto.RecommendResponse;
 import com.example.chichi.domain.song.SongService;
 import com.example.chichi.domain.song.dto.SongListResponse;
-import com.example.chichi.domain.user.RoleType;
+import com.example.chichi.domain.user.UserService;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -15,14 +15,13 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 
-import java.util.List;
-
 @Slf4j
 @Controller
 @RequiredArgsConstructor
 public class PageController {
     private final SongService songService;
     private final RecommendService recommendService;
+    private final UserService userService;
 
     @GetMapping("/login")
     public String loginPage() {
@@ -41,9 +40,7 @@ public class PageController {
             return "login";
         }
 
-        List<String> listRoleString = RoleType.toListRoleString(authentication.getAuthorities());
-
-        if (listRoleString.contains(RoleType.GUEST.getAuthority())) {
+        if (userService.isGuest(authentication)) {
             return "register";
         }
 
