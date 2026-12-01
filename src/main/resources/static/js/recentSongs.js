@@ -9,6 +9,7 @@ function createRecord(song) {
     const record = document.createElement('div');
     record.className = 'record';
     record.dataset.songId = song.songId;
+    record.dataset.videoId = song.videoId;
 
     const left = document.createElement('div');
     left.className = 'record-left';

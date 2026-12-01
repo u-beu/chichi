@@ -11,7 +11,7 @@
                 <p>최근 재생한 곡이 없습니다.</p>
             </div>
 
-            <div th:each="record : ${records.items}" class="record" th:data-song-id="${record.songId}">
+            <div th:each="record : ${records.items}" class="record" th:data-song-id="${record.songId}" th:data-video-id="${record.videoId}">
                 <div class="record-left">
                     <img th:src="${(record.image == null || record.image == 'null' || record.image == '')
                                     ? '/images/basicProfileCat.png' : record.image}" alt="앨범" class="album-cover" />

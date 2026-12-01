@@ -11,6 +11,7 @@ public record SongListResponse(
             String title,
             String uploader,
             String image,
+            String videoId,
             Boolean liked
     ) {
     }

@@ -39,7 +39,7 @@ public class SseService {
     public void broadcast(long userId, SongResponse song) {
         SseEmitter emitter = emitters.get(userId);
         SongListResponse.SongSimpleResponse data =
-                new SongListResponse.SongSimpleResponse(song.songId(), song.title(), song.uploader(), song.image(),false);
+                new SongListResponse.SongSimpleResponse(song.songId(), song.title(), song.uploader(), song.image(), song.videoId(), false);
 
         if (emitter != null) {
             try {
