@@ -1,9 +1,9 @@
 package com.example.chichi.global.exception;
 
-import com.example.chichi.domain.recommend.RecommendService;
-import com.example.chichi.domain.song.SongService;
-import com.example.chichi.domain.user.UserService;
-import com.example.chichi.domain.web.PageController;
+import com.example.chichi.domain.recommend.service.RecommendService;
+import com.example.chichi.domain.song.service.SongService;
+import com.example.chichi.domain.user.service.UserService;
+import com.example.chichi.domain.page.PageController;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

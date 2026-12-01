@@ -1,8 +1,8 @@
 package com.example.chichi.config.auth;
 
-import com.example.chichi.domain.user.RoleType;
-import com.example.chichi.domain.user.User;
-import com.example.chichi.domain.user.UserRepository;
+import com.example.chichi.domain.user.entity.RoleType;
+import com.example.chichi.domain.user.entity.User;
+import com.example.chichi.domain.user.repository.UserRepository;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.client.userinfo.OAuth2UserRequest;

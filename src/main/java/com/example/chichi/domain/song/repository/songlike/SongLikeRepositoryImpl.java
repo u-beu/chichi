@@ -8,7 +8,7 @@ import lombok.RequiredArgsConstructor;
 import java.util.HashSet;
 import java.util.Set;
 
-import static com.example.chichi.domain.song.QSongLike.songLike;
+import static com.example.chichi.domain.song.entity.QSongLike.songLike;
 
 @RequiredArgsConstructor
 public class SongLikeRepositoryImpl implements SongLikeRepositoryCustom {

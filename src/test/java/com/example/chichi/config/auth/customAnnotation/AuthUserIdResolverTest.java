@@ -2,7 +2,7 @@ package com.example.chichi.config.auth.customAnnotation;
 
 import com.example.chichi.config.auth.PrincipalDetails;
 import com.example.chichi.config.auth.customAnnotation.resolver.AuthUserIdResolver;
-import com.example.chichi.domain.user.RoleType;
+import com.example.chichi.domain.user.entity.RoleType;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

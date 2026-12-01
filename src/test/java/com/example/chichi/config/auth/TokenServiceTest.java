@@ -1,8 +1,8 @@
 package com.example.chichi.config.auth;
 
 import com.auth0.jwt.JWT;
-import com.example.chichi.domain.user.RoleType;
-import com.example.chichi.domain.user.TokenRepository;
+import com.example.chichi.domain.user.entity.RoleType;
+import com.example.chichi.domain.user.repository.TokenRepository;
 import jakarta.servlet.http.Cookie;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;

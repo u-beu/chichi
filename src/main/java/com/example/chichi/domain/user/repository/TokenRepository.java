@@ -1,0 +1,33 @@
+package com.example.chichi.domain.user.repository;
+
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.annotation.Profile;
+import org.springframework.data.redis.core.StringRedisTemplate;
+import org.springframework.stereotype.Repository;
+
+import java.util.Set;
+import java.util.concurrent.TimeUnit;
+
+@Slf4j
+@Repository
+@RequiredArgsConstructor
+public class TokenRepository {
+    private final StringRedisTemplate redisTemplate;
+
+    public void save(String key, String value, long expiration) {
+        redisTemplate.opsForValue().set(key, value, expiration, TimeUnit.SECONDS);
+    }
+
+    public String findTokenByKey(String key) {
+        return redisTemplate.opsForValue().get(key);
+    }
+
+    public void deleteRefreshTokenByKey(String key) {
+        redisTemplate.delete(key);
+    }
+
+    public boolean existsByKey(String key) {
+        return Boolean.TRUE.equals(redisTemplate.hasKey(key));
+    }
+}

@@ -3,7 +3,7 @@ package com.example.chichi.config.auth.handler;
 import com.example.chichi.config.auth.CookieUtils;
 import com.example.chichi.config.auth.PrincipalDetails;
 import com.example.chichi.config.auth.TokenService;
-import com.example.chichi.domain.user.RoleType;
+import com.example.chichi.domain.user.entity.RoleType;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;

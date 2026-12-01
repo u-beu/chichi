@@ -2,10 +2,10 @@ package com.example.chichi.config.auth;
 
 import com.auth0.jwt.JWT;
 import com.auth0.jwt.algorithms.Algorithm;
-import com.example.chichi.domain.user.RoleType;
-import com.example.chichi.domain.user.TokenRepository;
-import com.example.chichi.domain.user.User;
-import com.example.chichi.domain.user.UserRepository;
+import com.example.chichi.domain.user.entity.RoleType;
+import com.example.chichi.domain.user.repository.TokenRepository;
+import com.example.chichi.domain.user.entity.User;
+import com.example.chichi.domain.user.repository.UserRepository;
 import com.example.chichi.global.exception.ExceptionType;
 import com.redis.testcontainers.RedisContainer;
 import jakarta.servlet.http.Cookie;
