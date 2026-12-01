@@ -47,17 +47,19 @@ class PlaybackRequestServiceTest {
      * 1. action이 playback이다.
      * 2. discordId가 요청한 사용자와 일치한다.
      * 3. query가 "제목 가수" 형태이다.
-     * 4. guild_id 필드가 포함되지 않는다.
+     * 4. videoId가 요청의 videoId와 일치한다.
+     * 5. guild_id 필드가 포함되지 않는다.
      */
     @Test
     @DisplayName("요청의 제목/가수로 query를 만들어 bot:commands에 발행한다.")
     void requestPlayback() throws Exception {
-        playbackRequestService.requestPlayback(DISCORD_ID, new PlaybackRequest("test-title", "test-uploader"));
+        playbackRequestService.requestPlayback(DISCORD_ID, new PlaybackRequest("test-title", "test-uploader", "test-videoId"));
 
         JsonNode json = publishedPayload();
         assertThat(json.get("action").asText()).isEqualTo("playback");
         assertThat(json.get("discordId").asLong()).isEqualTo(DISCORD_ID);
         assertThat(json.get("query").asText()).isEqualTo("test-title test-uploader");
+        assertThat(json.get("videoId").asText()).isEqualTo("test-videoId");
         assertThat(json.has("guild_id")).isFalse();
     }
 
@@ -70,7 +72,7 @@ class PlaybackRequestServiceTest {
     @Test
     @DisplayName("가수가 비어 있으면 제목만 query로 발행한다.")
     void requestPlayback_withoutUploader() throws Exception {
-        playbackRequestService.requestPlayback(DISCORD_ID, new PlaybackRequest("test-title", null));
+        playbackRequestService.requestPlayback(DISCORD_ID, new PlaybackRequest("test-title", null, "test-videoId"));
 
         assertThat(publishedPayload().get("query").asText()).isEqualTo("test-title");
     }

@@ -192,10 +192,10 @@ public class SpringSecurityTest {
     void play_api_access_allowed() throws Exception {
         Cookie cookie = accessTokenCookie(RoleType.USER);
 
-        mvc.perform(post("/api/songs/{song-id}/play", 1L)
+        mvc.perform(post("/api/playback")
                         .cookie(cookie)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"title\":\"test-title\",\"uploader\":\"test-uploader\"}")
+                        .content(PLAY_BODY)
                         .with(csrf()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("success"))
@@ -213,10 +213,10 @@ public class SpringSecurityTest {
     void play_api_access_denied() throws Exception {
         Cookie cookie = accessTokenCookie(RoleType.GUEST);
 
-        mvc.perform(post("/api/songs/{song-id}/play", 1L)
+        mvc.perform(post("/api/playback")
                         .cookie(cookie)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"title\":\"test-title\",\"uploader\":\"test-uploader\"}")
+                        .content(PLAY_BODY)
                         .with(csrf()))
                 .andExpect(status().isOk())
                 .andExpect(forwardedUrl("/error"))
@@ -380,7 +380,7 @@ public class SpringSecurityTest {
                 .andDo(print());
     }
 
-    private static final String PLAY_BODY = "{\"title\":\"test-title\",\"uploader\":\"test-uploader\"}";
+    private static final String PLAY_BODY = "{\"title\":\"test-title\",\"uploader\":\"test-uploader\",\"videoId\":\"test-videoId\"}";
 
     private String expiredAccessToken() {
         return JWT.create()
@@ -419,7 +419,7 @@ public class SpringSecurityTest {
         Cookie accessCookie = new Cookie("accessToken", expiredAccessToken());
         Cookie refreshCookie = refreshTokenCookie(true);
 
-        MvcResult result = mvc.perform(post("/api/songs/{song-id}/play", 1L)
+        MvcResult result = mvc.perform(post("/api/playback")
                         .cookie(accessCookie, refreshCookie)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(PLAY_BODY)
@@ -446,7 +446,7 @@ public class SpringSecurityTest {
     void reissue_when_access_missing() throws Exception {
         Cookie refreshCookie = refreshTokenCookie(true);
 
-        mvc.perform(post("/api/songs/{song-id}/play", 1L)
+        mvc.perform(post("/api/playback")
                         .cookie(refreshCookie)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(PLAY_BODY)
@@ -470,7 +470,7 @@ public class SpringSecurityTest {
         Cookie accessCookie = new Cookie("accessToken", expiredAccessToken());
         Cookie refreshCookie = refreshTokenCookie(false);
 
-        mvc.perform(post("/api/songs/{song-id}/play", 1L)
+        mvc.perform(post("/api/playback")
                         .cookie(accessCookie, refreshCookie)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(PLAY_BODY)
@@ -509,7 +509,7 @@ public class SpringSecurityTest {
 
         // Redis에서 삭제, 같은 refresh 토큰으로 재발급 불가
         assertThat(tokenRepository.findTokenByKey("refresh:1")).isNull();
-        mvc.perform(post("/api/songs/{song-id}/play", 1L)
+        mvc.perform(post("/api/playback")
                         .cookie(new Cookie("accessToken", expiredAccessToken()), new Cookie("refreshToken", refreshToken))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(PLAY_BODY)
