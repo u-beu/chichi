@@ -2,7 +2,6 @@ package com.example.chichi.domain.song.service;
 
 import com.example.chichi.domain.song.dto.*;
 import com.example.chichi.domain.song.repository.recent.RecentPlayedSongRedisRepository;
-import com.example.chichi.domain.song.repository.songlike.redis.SongLikeRedisRepository;
 import com.example.chichi.domain.song.repository.songlike.SongLikeRepository;
 import com.example.chichi.domain.song.repository.SongRepository;
 import com.example.chichi.global.exception.ApiException;
@@ -12,13 +11,13 @@ import com.example.chichi.domain.song.entity.SongLike;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.*;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 @Slf4j
 @Service
@@ -27,7 +26,6 @@ public class SongService {
     private final SongRepository songRepository;
     private final RecentPlayedSongRedisRepository recentPlayedSongRepository;
     private final SongLikeRepository songLikeRepository;
-    private final SongLikeRedisRepository songLikeRedisRepository;
 
     private final int RECENT_SONG_LIMIT = 30;
 
@@ -51,6 +49,7 @@ public class SongService {
 
     @Transactional
     public void removeSong(Long songId) {
+        songLikeRepository.deleteBySongId(songId);
         songRepository.deleteById(songId);
     }
 
@@ -107,20 +106,23 @@ public class SongService {
 
     public SongLikeResponse toggleSongLikeButton(Long songId, Long userId) {
         Optional<SongLike> songlike = songLikeRepository.findByUserIdAndSongId(userId, songId);
-        boolean isLiked;
 
         if (songlike.isPresent()) {
             songLikeRepository.delete(songlike.get());
-            songLikeRedisRepository.deleteLike(userId, songId);
-            isLiked = false;
-        } else {
-            long score = LocalDateTime.now()
-                    .atZone(ZoneId.systemDefault())
-                    .toInstant()
-                    .toEpochMilli();
-            isLiked = songLikeRedisRepository.toggleLike(userId, songId, score);
+            return new SongLikeResponse(false);
         }
-        return new SongLikeResponse(isLiked);
+
+        long score = LocalDateTime.now()
+                .atZone(ZoneId.systemDefault())
+                .toInstant()
+                .toEpochMilli();
+        try {
+            songLikeRepository.save(SongLike.builder()
+                    .userId(userId).songId(songId).score(score).build());
+        } catch (DataIntegrityViolationException e) {
+            log.debug("[SONGLIKE] 동시 요청으로 이미 좋아요 처리됨 userId={}, songId={}", userId, songId);
+        }
+        return new SongLikeResponse(true);
     }
 
     public SongListResponse getLikedSongList(Long userId) {
@@ -147,10 +149,6 @@ public class SongService {
     }
 
     private Set<SongScoreDto> likedSongScoresByUserId(Long userId) {
-        Set<SongScoreDto> likedSongIdsFromRedis = songLikeRedisRepository.findLikedSongScoresByUserIdFromRedis(userId);
-        Set<SongScoreDto> likedSongIdsFromDB = songLikeRepository.findLikedSongScoresByUserIdFromDB(userId);
-
-        return Stream.concat(likedSongIdsFromRedis.stream(), likedSongIdsFromDB.stream())
-                .collect(Collectors.toSet());
+        return songLikeRepository.findLikedSongScoresByUserIdFromDB(userId);
     }
 }
