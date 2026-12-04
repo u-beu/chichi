@@ -2,7 +2,6 @@ package com.example.chichi.domain.song.service;
 
 import com.example.chichi.domain.song.dto.*;
 import com.example.chichi.domain.song.repository.recent.RecentPlayedSongRedisRepository;
-import com.example.chichi.domain.song.repository.songlike.redis.SongLikeRedisRepository;
 import com.example.chichi.domain.song.repository.songlike.SongLikeRepository;
 import com.example.chichi.domain.song.repository.SongRepository;
 import com.example.chichi.global.exception.ApiException;
@@ -14,6 +13,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import java.util.*;
@@ -41,9 +41,6 @@ class SongServiceTest {
 
     @Mock
     private SongLikeRepository songLikeRepository;
-
-    @Mock
-    private SongLikeRedisRepository songLikeRedisRepository;
 
     @InjectMocks
     private SongService songService;
@@ -101,7 +98,8 @@ class SongServiceTest {
      * [목적] 곡 삭제 요청 시 저장소에서 해당 id로 삭제가 수행되는지 확인한다.
      *
      * [검증]
-     * 1. deleteById가 해당 songId로 1회 호출된다.
+     * 1. 해당 곡의 좋아요가 deleteBySongId로 함께 삭제된다.
+     * 2. deleteById가 해당 songId로 1회 호출된다.
      */
     @Test
     @DisplayName("곡 삭제에 성공한다.")
@@ -110,6 +108,7 @@ class SongServiceTest {
 
         songService.removeSong(songId);
 
+        verify(songLikeRepository, times(1)).deleteBySongId(eq(songId));
         verify(songRepository, times(1)).deleteById(eq(songId));
     }
 
@@ -257,11 +256,10 @@ class SongServiceTest {
         List<Long> recentSongIds = List.of(songId1, songId2);
         given(recentPlayedSongRepository.findRecentPlayedSongIdsByUserIdLatest(eq(userId))).willReturn(recentSongIds);
 
-        given(songLikeRedisRepository.findLikedSongScoresByUserIdFromRedis(eq(userId)))
+        given(songLikeRepository.findLikedSongScoresByUserIdFromDB(eq(userId)))
                 .willReturn(Set.of(
                         new SongScoreDto(songId1, 1000L)
                 ));
-        given(songLikeRepository.findLikedSongScoresByUserIdFromDB(eq(userId))).willReturn(Collections.emptySet());
 
         Set<SongListResponse.SongSimpleResponse> simpleSongs = Set.of(
                 new SongListResponse.SongSimpleResponse(songId1, "test-title", "test-uploader", "test-image", "test-videoId", true),
@@ -279,30 +277,28 @@ class SongServiceTest {
      *
      * [검증]
      * 1. 응답의 isLiked가 true이다.
-     * 2. 기존 좋아요 삭제(DB, Redis)가 호출되지 않는다.
+     * 2. DB에 SongLike가 save되고 기존 좋아요 삭제는 호출되지 않는다.
      */
     @Test
     @DisplayName("좋아요 토글 버튼 클릭시 성공한다.")
     void toggleSongLikeButton_like() {
         long userId = 1L;
         long songId = 2L;
-        boolean isLiked = true;
         given(songLikeRepository.findByUserIdAndSongId(eq(userId), eq(songId))).willReturn(Optional.empty());
-        given(songLikeRedisRepository.toggleLike(eq(userId), eq(songId), anyLong())).willReturn(isLiked);
 
         SongLikeResponse response = songService.toggleSongLikeButton(songId, userId);
 
-        assertThat(response.isLiked()).isEqualTo(isLiked);
+        assertThat(response.isLiked()).isTrue();
+        verify(songLikeRepository, times(1)).save(any(SongLike.class));
         verify(songLikeRepository, never()).delete(any());
-        verify(songLikeRedisRepository, never()).deleteLike(anyLong(), anyLong());
     }
 
     /**
-     * [목적] 이미 좋아요한 곡에 토글하면 DB와 Redis에서 좋아요가 모두 삭제되는지 확인한다.
+     * [목적] 이미 좋아요한 곡에 토글하면 DB에서 좋아요가 삭제되는지 확인한다.
      *
      * [검증]
      * 1. 응답의 isLiked가 false이다.
-     * 2. songLikeRepository.delete와 songLikeRedisRepository.deleteLike가 각 1회 호출된다.
+     * 2. songLikeRepository.delete가 1회 호출되고 save는 호출되지 않는다.
      */
     @Test
     @DisplayName("좋아요 '취소' 토글 버튼 클릭시 성공한다.")
@@ -320,11 +316,30 @@ class SongServiceTest {
 
         assertThat(response.isLiked()).isFalse();
         verify(songLikeRepository, times(1)).delete(eq(songLike));
-        verify(songLikeRedisRepository, times(1)).deleteLike(eq(userId), eq(songId));
+        verify(songLikeRepository, never()).save(any());
     }
 
     /**
-     * [목적] 좋아요 곡 목록이 Redis와 DB 점수를 합쳐 최신순으로 정렬되어 반환되는지 확인한다.
+     * [목적] 동시 요청으로 유니크 제약을 위반해도 좋아요 상태로 정상 응답하는지 확인한다.
+     *
+     * [검증]
+     * 1. save에서 DataIntegrityViolationException이 발생해도 예외 없이 isLiked가 true이다.
+     */
+    @Test
+    @DisplayName("좋아요 동시 요청으로 유니크 제약 위반이 발생해도 좋아요 상태로 응답한다.")
+    void toggleSongLikeButton_duplicate() {
+        long userId = 1L;
+        long songId = 2L;
+        given(songLikeRepository.findByUserIdAndSongId(eq(userId), eq(songId))).willReturn(Optional.empty());
+        given(songLikeRepository.save(any(SongLike.class))).willThrow(new DataIntegrityViolationException("duplicate"));
+
+        SongLikeResponse response = songService.toggleSongLikeButton(songId, userId);
+
+        assertThat(response.isLiked()).isTrue();
+    }
+
+    /**
+     * [목적] 좋아요 곡 목록이 DB 점수 기준 최신순으로 정렬되어 반환되는지 확인한다.
      *
      * [검증]
      * 1. 첫 번째 항목이 점수가 가장 높은 곡이다.
@@ -337,12 +352,9 @@ class SongServiceTest {
         long songId1 = 222L;
         long songId2 = 333L;
 
-        given(songLikeRedisRepository.findLikedSongScoresByUserIdFromRedis(eq(userId)))
-                .willReturn(Set.of(
-                        new SongScoreDto(songId1, 1000L)
-                ));
         given(songLikeRepository.findLikedSongScoresByUserIdFromDB(eq(userId)))
                 .willReturn(Set.of(
+                        new SongScoreDto(songId1, 1000L),
                         new SongScoreDto(songId2, 2000L)
                 ));
 

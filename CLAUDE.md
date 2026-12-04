@@ -16,7 +16,6 @@
   - Thymeleaf 템플릿 기반 뷰 랜더링 (YouTube Music 스타일 디자인 반영)
   - SSE(Server-Sent Events)를 통한 웹 UI 실시간 재생 상태 업데이트
 - **Data Operations:**
-  - **데이터 정합성:** 장기 데이터(예: 노래 좋아요) 관리 시 Redis 작업 전 Database 우선 조회
   - **정렬 유지:** Querydsl 노래 목록 조회 시 Redis ID의 chronological order 유지
 - **Messaging & Event Flow (Redis Queue):**
   - **Playback Request:** 웹 UI 노래 클릭 시 Redis Queue로 재생 요청 이벤트 Publish (`videoId`로 직접 재생, `query`는 fallback 검색어)

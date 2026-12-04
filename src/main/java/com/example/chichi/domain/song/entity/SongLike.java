@@ -9,7 +9,8 @@ import lombok.NoArgsConstructor;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "song_likes")
+@Table(name = "song_likes",
+        uniqueConstraints = @UniqueConstraint(columnNames = {"user_id", "song_id"}))
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class SongLike {
