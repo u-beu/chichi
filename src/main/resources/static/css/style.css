@@ -342,7 +342,7 @@ svg {
     padding: 36px 26px 24px;
     border: 0;
     border-radius: 2px 2px 18px 2px;
-    background: var(--tab1);
+    background: var(--tab2);
     color: var(--ink);
     box-shadow: 0 1px 1px rgb(var(--sh-rgb) / .1), 0 24px 44px -14px rgb(var(--sh-rgb) / .5);
     transform: rotate(-1.6deg);
@@ -362,7 +362,7 @@ svg {
     height: 22px;
     margin-left: -40px;
     border-radius: 1px;
-    background: color-mix(in srgb, var(--mint) 50%, transparent);
+    background: color-mix(in srgb, var(--sky) 55%, transparent);
     transform: rotate(-3deg);
 }
 
@@ -399,7 +399,7 @@ svg {
     margin: 2px 0 0;
     padding: 8px 14px;
     border-radius: 2px 2px 10px 2px;
-    background: var(--tab3);
+    background: var(--tab1);
     color: var(--ink);
     font-weight: 700;
     box-shadow: 0 6px 8px -5px rgb(var(--sh-rgb) / .35);
@@ -440,6 +440,105 @@ svg {
 .dialog-btn.ghost {
     background: rgb(var(--sh-rgb) / .1);
     color: var(--ink);
+}
+
+/* 확인 버튼: 먹색 */
+.play-dialog .dialog-btn:not(.ghost) {
+    background: var(--ink);
+    color: var(--cat-fur);
+}
+
+/* 재생 방식 선택 카드 */
+.choices {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 16px;
+}
+
+.choice {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 12px;
+    border: 2px solid transparent;
+    border-radius: 14px;
+    background: var(--card);
+    box-shadow: 0 3px 0 rgb(var(--sh-rgb) / .08);
+    cursor: pointer;
+    transition: transform .25s cubic-bezier(.34, 1.56, .64, 1), border-color .15s, box-shadow .15s;
+}
+
+.choice input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.choice-icon {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    margin-bottom: 2px;
+    border-radius: 50%;
+}
+
+.choice:nth-child(1) .choice-icon {
+    background: var(--tab3);
+    color: var(--sky-ink);
+}
+
+.choice:nth-child(2) .choice-icon {
+    background: var(--tab4);
+    color: var(--mint-ink);
+}
+
+.choice b {
+    font-size: 14px;
+}
+
+.choice small {
+    font-size: 11.5px;
+    line-height: 1.4;
+    color: var(--ink-soft);
+}
+
+/* 선택 표시: ✓ 배지 */
+.choice::after {
+    content: "✓";
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    display: grid;
+    place-items: center;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--ink);
+    color: var(--cat-fur);
+    font-size: 11px;
+    font-weight: 700;
+    opacity: 0;
+    transform: scale(.3);
+    transition: opacity .2s, transform .25s cubic-bezier(.34, 1.56, .64, 1);
+}
+
+.choice:has(input:checked) {
+    border-color: var(--ink);
+    box-shadow: 0 8px 14px -6px rgb(var(--sh-rgb) / .35);
+    transform: translateY(-3px) rotate(-.8deg);
+}
+
+.choice:has(input:checked)::after {
+    opacity: 1;
+    transform: scale(1);
+}
+
+.choice:has(input:focus-visible) {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
 }
 
 .toast {
