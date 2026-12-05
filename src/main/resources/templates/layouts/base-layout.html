@@ -20,9 +20,27 @@
 <main class="content" layout:fragment="content"></main>
 
 <dialog id="play-dialog" class="play-dialog" aria-labelledby="play-dialog-title">
-    <h2 id="play-dialog-title">음성채널에 먼저 들어가 주세요</h2>
-    <p>Discord에서 음성채널에 접속한 뒤 아래 버튼을 눌러주세요. 접속한 채널에서 곡을 재생해 드려요.</p>
+    <h2 id="play-dialog-title">🎧 음성채널에 먼저 들어가 주세요</h2>
+    <p>들어간 채널에서 곡을 재생해 드려요.</p>
     <p class="play-dialog-song" id="play-dialog-song"></p>
+    <div class="choices" role="radiogroup" aria-label="재생 방식">
+        <label class="choice">
+            <input type="radio" name="play-mode" value="play" checked>
+            <span class="choice-icon">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.9l12-7.5a1 1 0 0 0 0-1.7l-12-7.5A1 1 0 0 0 7 4.5Z"/></svg>
+            </span>
+            <b>바로 재생</b>
+            <small>지금 곡을 멈추고<br>이 곡부터 들어요</small>
+        </label>
+        <label class="choice">
+            <input type="radio" name="play-mode" value="add">
+            <span class="choice-icon">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M4 7h11M4 12h8M4 17h6M18 13v8M14 17h8"/></svg>
+            </span>
+            <b>대기열 추가</b>
+            <small>지금 곡이 끝나면<br>이어서 들어요</small>
+        </label>
+    </div>
     <div class="dialog-actions">
         <button type="button" class="dialog-btn ghost" id="play-dialog-cancel">취소</button>
         <button type="button" class="dialog-btn" id="play-dialog-confirm">들어갔어요</button>

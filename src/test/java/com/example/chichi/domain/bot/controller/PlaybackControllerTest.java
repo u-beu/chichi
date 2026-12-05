@@ -66,7 +66,7 @@ class PlaybackControllerTest {
     @DisplayName("재생 요청에 성공한다.")
     @WithMockUser
     void requestPlayback() throws Exception {
-        PlaybackRequest request = new PlaybackRequest("test-title", "test-uploader", "test-videoId");
+        PlaybackRequest request = new PlaybackRequest("test-title", "test-uploader", "test-videoId", "add");
 
         mvc.perform(post("/api/playback")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -92,7 +92,7 @@ class PlaybackControllerTest {
     @DisplayName("제목이 비어 있으면 재생 요청에 실패한다.")
     @WithMockUser
     void requestPlayback_blankTitle() throws Exception {
-        PlaybackRequest invalidRequest = new PlaybackRequest(" ", "test-uploader", "test-videoId");
+        PlaybackRequest invalidRequest = new PlaybackRequest(" ", "test-uploader", "test-videoId", null);
 
         mvc.perform(post("/api/playback")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -117,7 +117,32 @@ class PlaybackControllerTest {
     @DisplayName("videoId가 비어 있으면 재생 요청에 실패한다.")
     @WithMockUser
     void requestPlayback_blankVideoId() throws Exception {
-        PlaybackRequest invalidRequest = new PlaybackRequest("test-title", "test-uploader", " ");
+        PlaybackRequest invalidRequest = new PlaybackRequest("test-title", "test-uploader", " ", null);
+
+        mvc.perform(post("/api/playback")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(jsonMapper.writeValueAsString(invalidRequest))
+                        .with(csrf()))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.message").value(INVALID_INPUT.getMessage()))
+                .andDo(print());
+
+        verifyNoInteractions(playbackRequestService);
+    }
+
+    /**
+     * [목적] mode가 너무 길면 검증에 실패해 400을 반환하고 서비스를 호출하지 않는지 확인한다.
+     *
+     * [검증]
+     * 1. 응답 상태가 400이고 message가 INVALID_INPUT과 일치한다.
+     * 2. playbackRequestService와 상호작용이 없다.
+     */
+    @Test
+    @DisplayName("mode가 너무 길면 재생 요청에 실패한다.")
+    @WithMockUser
+    void requestPlayback_tooLongMode() throws Exception {
+        PlaybackRequest invalidRequest = new PlaybackRequest("test-title", "test-uploader", "test-videoId", "x".repeat(11));
 
         mvc.perform(post("/api/playback")
                         .contentType(MediaType.APPLICATION_JSON)
