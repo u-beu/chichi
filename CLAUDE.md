@@ -25,7 +25,9 @@
     - DB 내 음원 분석 데이터 존재 여부 확인 후, 미존재 시 `chichi-bot` Worker로 분석 요청 메시지 Publish
   - **Audio Analysis Sync:** `chichi-bot` Worker의 PyTorch 분석 완료 메시지 수신 -> DB 저장
   - **Queue Schema (Redis List):**
-    - 발행: `bot:commands` -> `{"action": "playback", "discordId", "query", "videoId"}`
+    - 발행: `bot:commands` -> `{"action": "playback", "discordId", "query", "videoId", "mode"}` (`mode`는 아래 2종)
+      - `play`: 큐 맨 앞에 삽입해 즉시 재생 (기본값)
+      - `add`: 큐 맨 뒤에 추가 (재생 중인 곡이 없으면 바로 재생)
     - 발행: `worker:analysis-requests` -> `{"videoId"}`
     - 소비: `spring:play-history` <- `{"title", "uploader", "image", "videoId", "discordId"}`
     - 소비: `spring:playback-failure` <- `{"discordId", "status"}` (`status`는 아래 6종)
@@ -33,8 +35,8 @@
       - `video_too_long`: 영상 길이가 `MAX_DURATION`(2시간) 초과
       - `search_failed`: 그 외 곡 정보 조회 실패(검색 결과 없음, yt-dlp 오류, 라이브 영상 등)
       - `no_permission`: 봇의 음성 채널 connect/speak 권한 없음
-      - `connect_failed`: 음성 채널 `connect()`/`move_to()` 실패
-      - `playback_failed`: 재생 시작 중 예외 또는 재생 중 ffmpeg 오류
+      - `connect_failed`: 음성 채널 `connect()` 실패
+      - `playback_failed`: 재생 시작 중 예외 또는 재생 중 ffmpeg 오류 (대기열 다음 곡 시작 실패 포함)
     - 소비: `spring:analysis-results` <- 성공 `{"videoId", "genre", "mood"}` / 실패 `{"videoId", "error"}`
   - **통신 원칙:** `chichi-bot`과 Redis List 기반 메시지 버스만 사용
 
