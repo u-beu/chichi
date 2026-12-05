@@ -12,11 +12,9 @@ spring:
     open-in-view: false
     hibernate:
       ddl-auto: create
-    show-sql: true
     database: mysql
     properties:
       hibernate:
-        show_sql: true
         format_sql: true
 
   data:
@@ -42,13 +40,8 @@ spring:
 
 logging:
   level:
-    root: DEBUG
-    org.springframework.security: TRACE
-    org.springframework.security.oauth2.client.endpoint: DEBUG
-    org.springframework.security.web.FilterChainProxy: TRACE
-    org.springframework.security.web.access.ExceptionTranslationFilter: TRACE
-    org.apache.coyote.http11.Http11Processor: ERROR
-    org.springframework.security.web.csrf.CsrfFilter: DEBUG
+    root: INFO
+    com.example.chichi: INFO
 
 jwt:
   secret: ${JWT_SECRET}

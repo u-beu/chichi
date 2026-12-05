@@ -1,0 +1,16 @@
+spring:
+  jpa:
+    show-sql: true
+    properties:
+      hibernate:
+        show_sql: true
+
+logging:
+  level:
+    root: DEBUG
+    org.springframework.security: TRACE
+    org.springframework.security.oauth2.client.endpoint: DEBUG
+    org.springframework.security.web.FilterChainProxy: TRACE
+    org.springframework.security.web.access.ExceptionTranslationFilter: TRACE
+    org.apache.coyote.http11.Http11Processor: ERROR
+    org.springframework.security.web.csrf.CsrfFilter: DEBUG
