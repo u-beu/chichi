@@ -1,6 +1,7 @@
 package com.example.chichi.domain.bot.service;
 
 import com.example.chichi.domain.bot.dto.PlaybackCommand;
+import com.example.chichi.domain.bot.dto.PlaybackMode;
 import com.example.chichi.domain.bot.dto.PlaybackRequest;
 import com.example.chichi.global.exception.ApiException;
 import com.example.chichi.global.exception.ExceptionType;
@@ -26,7 +27,9 @@ public class PlaybackRequestService {
                 ? request.title() + " " + request.uploader()
                 : request.title();
         try {
-            String payload = objectMapper.writeValueAsString(PlaybackCommand.playback(discordId, query, request.videoId()));
+            PlaybackMode mode = PlaybackMode.from(request.mode());
+            String payload = objectMapper.writeValueAsString(
+                    PlaybackCommand.playback(discordId, query, request.videoId(), mode));
             redisTemplate.opsForList().leftPush(queueKey, payload);
         } catch (JsonProcessingException e) {
             throw new ApiException(ExceptionType.SERVER_ERROR);
