@@ -6,16 +6,14 @@ on:
   workflow_dispatch:
     inputs:
       env:
-        description: "실행 옵션 (init/prod_*/config는 EC2 필요: repo variable EC2_ENABLED=true일 때만 실행)"
+        description: "실행 옵션 (init/prod/config는 EC2 필요: repo variable EC2_ENABLED=true일 때만 실행)"
         required: true
         default: 'test_only'
         type: choice
         options:
           - test_only
           - init
-          - prod_create
-          - prod_none
-          - prod_update
+          - prod
           - config
 
 concurrency:
@@ -30,10 +28,6 @@ jobs:
     steps:
     - name: Checkout source code
       uses: actions/checkout@v4
-
-    - name: Set ddl-auto create
-      run: |
-        sed -i 's/ddl-auto:.*$/ddl-auto: create/' ./src/main/resources/application.yml
 
     - name: Set up JDK 17
       uses: actions/setup-java@v4
@@ -78,16 +72,6 @@ jobs:
         
     - name: Checkout source code
       uses: actions/checkout@v4
-
-    - name: Set ddl-auto based on env
-      run: |
-        if [ "${{ github.event.inputs.env }}" = "prod_update" ]; then
-          sed -i 's/ddl-auto:.*$/ddl-auto: update/' ./src/main/resources/application.yml
-        elif [ "${{ github.event.inputs.env }}" = "prod_none" ]; then
-          sed -i 's/ddl-auto:.*$/ddl-auto: none/' ./src/main/resources/application.yml
-        else
-          sed -i 's/ddl-auto:.*$/ddl-auto: create/' ./src/main/resources/application.yml
-        fi
 
     - name: Build Docker image with Buildx and push Docker image to DockerHub
       run: |
@@ -152,7 +136,7 @@ jobs:
 
   deploy-prod:
     needs: build
-    if: ${{ vars.EC2_ENABLED == 'true' && github.event_name == 'workflow_dispatch' && startsWith(github.event.inputs.env, 'prod') }}
+    if: ${{ vars.EC2_ENABLED == 'true' && github.event_name == 'workflow_dispatch' && github.event.inputs.env == 'prod' }}
     runs-on: ubuntu-latest
 
     steps:
