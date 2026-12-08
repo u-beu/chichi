@@ -7,6 +7,7 @@ import com.example.chichi.config.auth.handler.CustomAccessDeniedHandler;
 import com.example.chichi.config.auth.handler.CustomAuthenticationEntryPoint;
 import com.example.chichi.config.auth.handler.CustomAuthenticationFailureHandler;
 import com.example.chichi.config.auth.handler.CustomAuthenticationSuccessHandler;
+import com.example.chichi.domain.song.service.SongService;
 import com.example.chichi.domain.user.entity.RoleType;
 import com.example.chichi.domain.user.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
@@ -32,6 +33,7 @@ public class SecurityConfig {
     private final UserRepository userRepository;
     private final TokenService tokenService;
     private final PasswordEncoder passwordEncoder;
+    private final SongService songService;
     private final CustomAccessDeniedHandler customAccessDeniedHandler;
 
     private final String[] PASS_LIST = {
@@ -115,6 +117,6 @@ public class SecurityConfig {
 
     @Bean
     public CustomOAuth2UserService customOAuth2UserService() {
-        return new CustomOAuth2UserService(new DefaultOAuth2UserService(), userRepository, passwordEncoder);
+        return new CustomOAuth2UserService(new DefaultOAuth2UserService(), userRepository, passwordEncoder, songService);
     }
 }

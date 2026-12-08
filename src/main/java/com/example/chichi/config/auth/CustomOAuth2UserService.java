@@ -1,5 +1,6 @@
 package com.example.chichi.config.auth;
 
+import com.example.chichi.domain.song.service.SongService;
 import com.example.chichi.domain.user.entity.RoleType;
 import com.example.chichi.domain.user.entity.User;
 import com.example.chichi.domain.user.repository.UserRepository;
@@ -18,13 +19,16 @@ public class CustomOAuth2UserService implements OAuth2UserService<OAuth2UserRequ
     private final OAuth2UserService<OAuth2UserRequest, OAuth2User> delegate;
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final SongService songService;
 
     public CustomOAuth2UserService(OAuth2UserService<OAuth2UserRequest, OAuth2User> delegate,
                                    UserRepository userRepository,
-                                   PasswordEncoder passwordEncoder) {
+                                   PasswordEncoder passwordEncoder,
+                                   SongService songService) {
         this.delegate = delegate;
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
+        this.songService = songService;
     }
 
     @Override
@@ -50,6 +54,7 @@ public class CustomOAuth2UserService implements OAuth2UserService<OAuth2UserRequ
                             Integer.toString(100000 + random.nextInt(900000))),
                     new HashSet<>(Set.of(RoleType.GUEST)));
             User savedJoinUser = userRepository.save(joinUser);
+            migrateGuestRecentPlayedSongs(discordId, savedJoinUser.getId());
             attributes.put("roles", savedJoinUser.getRoleTypes()
                     .stream()
                     .map(RoleType::getAuthority)
@@ -61,6 +66,14 @@ public class CustomOAuth2UserService implements OAuth2UserService<OAuth2UserRequ
                     .map(RoleType::getAuthority)
                     .toList());
             return new PrincipalDetails(user.get().getId(), attributes);
+        }
+    }
+
+    private void migrateGuestRecentPlayedSongs(long discordId, Long userId) {
+        try {
+            songService.migrateGuestRecentPlayedSongs(discordId, userId);
+        } catch (Exception e) {
+            log.warn("비회원 재생 기록 이전 실패, 로그인은 계속 진행합니다. discordId={}", discordId, e);
         }
     }
 
