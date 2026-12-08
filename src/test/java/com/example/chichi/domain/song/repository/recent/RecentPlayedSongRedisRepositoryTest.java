@@ -108,4 +108,50 @@ class RecentPlayedSongRedisRepositoryTest {
         assertThat(values.get(0)).isEqualTo(15L);
         assertThat(values.get(14)).isEqualTo(1L);
     }
+
+    /**
+     * [목적] 비회원 임시 기록이 회원 키와 분리되어 저장되고, 저장 시 TTL(24시간)이 설정/갱신되는지 확인한다.
+     *
+     * [검증]
+     * 1. 비회원 기록이 score 최신순으로 조회된다.
+     * 2. 회원 기록 조회에는 영향이 없다.
+     * 3. 키 TTL이 24시간 이내로 설정되고, 삭제하면 기록이 사라진다.
+     */
+    @Test
+    @DisplayName("비회원 임시 기록은 회원 키와 분리되어 24시간 TTL로 저장되고 삭제할 수 있다.")
+    void saveGuest_ttl_delete() {
+        long discordId = 999L;
+        recentPlayedSongRepository.saveGuest(discordId, 1L, 1000L);
+        recentPlayedSongRepository.saveGuest(discordId, 2L, 2000L);
+
+        var tuples = recentPlayedSongRepository.findGuestWithScores(discordId);
+        Long ttl = redisTemplate.getExpire("guest:recent-played:" + discordId);
+
+        assertThat(tuples).extracting(t -> t.getValue()).containsExactly("2", "1");
+        assertThat(recentPlayedSongRepository.findRecentPlayedSongIdsByUserIdLatest(discordId)).isEmpty();
+        assertThat(ttl).isBetween(86300L, 86400L);
+
+        recentPlayedSongRepository.deleteGuest(discordId);
+        assertThat(recentPlayedSongRepository.findGuestWithScores(discordId)).isEmpty();
+    }
+
+    /**
+     * [목적] 비회원 임시 기록도 한도 초과 시 가장 오래된 곡부터 삭제되는지 확인한다.
+     *
+     * [검증]
+     * 1. 5개 저장 후 deleteGuestOverLimit(3)을 하면 최신 3개(5,4,3)만 남는다.
+     */
+    @Test
+    @DisplayName("비회원 임시 기록이 한도를 넘으면 가장 오래된 곡부터 삭제된다.")
+    void deleteGuestOverLimit() {
+        long discordId = 999L;
+        LongStream.rangeClosed(1, 5)
+                .forEach(e -> recentPlayedSongRepository.saveGuest(discordId, e, e * 1000));
+
+        recentPlayedSongRepository.deleteGuestOverLimit(discordId, 3);
+
+        assertThat(recentPlayedSongRepository.findGuestWithScores(discordId))
+                .extracting(t -> t.getValue())
+                .containsExactly("5", "4", "3");
+    }
 }
