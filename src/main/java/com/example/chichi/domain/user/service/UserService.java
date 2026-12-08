@@ -16,6 +16,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 import static com.example.chichi.global.exception.ExceptionType.*;
 
@@ -82,5 +83,10 @@ public class UserService {
         return userRepository.findByDiscordId(discordId)
                 .orElseThrow(() -> new ApiException(USER_NOT_FOUND))
                 .getId();
+    }
+
+    public Optional<Long> findUserIdByDiscordId(long discordId) {
+        return userRepository.findByDiscordId(discordId)
+                .map(User::getId);
     }
 }

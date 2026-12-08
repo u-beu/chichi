@@ -6,7 +6,6 @@ import com.example.chichi.domain.song.service.SongService;
 import com.example.chichi.domain.song.dto.SongResponse;
 import com.example.chichi.domain.user.service.UserService;
 import com.example.chichi.domain.sse.SseService;
-import com.example.chichi.global.exception.ApiException;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -15,8 +14,9 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.test.util.ReflectionTestUtils;
 
-import static com.example.chichi.global.exception.ExceptionType.USER_NOT_FOUND;
-import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
+import java.util.Optional;
+
+import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.never;
@@ -53,7 +53,7 @@ class PlayHistoryServiceTest {
         String title = "test-title";
         String uploader = "test-uploader";
         String videoId = "test-videoId";
-        given(userService.getUserByDiscordId(eq(discordId))).willReturn(userId);
+        given(userService.findUserIdByDiscordId(eq(discordId))).willReturn(Optional.of(userId));
 
         Song song = Song.builder()
                 .title(title)
@@ -71,24 +71,31 @@ class PlayHistoryServiceTest {
     }
 
     /**
-     * [목적] discord id에 해당하는 사용자가 없으면 예외가 발생하고 후속 처리가 수행되지 않는지 확인한다.
+     * [목적] 비회원(가입 전) 재생 기록 메시지는 곡만 저장하고 임시 기록에 쌓는지 확인한다.
      *
      * [검증]
-     * 1. ApiException이 발생한다.
-     * 2. 곡 저장(addSong)이 호출되지 않는다.
-     * 3. SSE 전송이 일어나지 않는다.
+     * 1. 비회원 임시 최근 재생 목록에 discordId와 곡이 추가된다.
+     * 2. 회원용 최근 재생 목록 갱신과 SSE 전송은 일어나지 않는다.
      */
     @Test
-    @DisplayName("discord id에 해당하는 사용자가 없으면 예외가 발생하고 곡을 저장하지 않는다.")
-    void handle_userNotFound() {
+    @DisplayName("비회원이면 곡을 저장하고 임시 재생 기록에만 추가하며 SSE는 전송하지 않는다.")
+    void handle_guest() {
         long discordId = 2L;
-        given(userService.getUserByDiscordId(eq(discordId))).willThrow(new ApiException(USER_NOT_FOUND));
+        given(userService.findUserIdByDiscordId(eq(discordId))).willReturn(Optional.empty());
 
-        assertThatExceptionOfType(ApiException.class)
-                .isThrownBy(() -> playHistoryService.handle(
-                        new PlayHistoryMessage("title", "uploader", null, "videoId", discordId)));
+        Song song = Song.builder()
+                .title("title")
+                .uploader("uploader")
+                .videoId("videoId")
+                .build();
+        ReflectionTestUtils.setField(song, "id", 3L);
+        SongResponse recentSong = new SongResponse(song);
+        given(songService.addSong(eq("title"), eq("uploader"), eq(null), eq("videoId"))).willReturn(recentSong);
 
-        verify(songService, never()).addSong(eq("title"), eq("uploader"), eq(null), eq("videoId"));
+        playHistoryService.handle(new PlayHistoryMessage("title", "uploader", null, "videoId", discordId));
+
+        verify(songService).addGuestRecentPlayedSong(eq(discordId), eq(recentSong.songId()));
+        verify(songService, never()).addRecentPlayedSong(anyLong(), anyLong());
         verifyNoInteractions(sseService);
     }
 }

@@ -8,6 +8,8 @@ import com.example.chichi.domain.sse.SseService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.util.Optional;
+
 @Service
 @RequiredArgsConstructor
 public class PlayHistoryService {
@@ -16,13 +18,17 @@ public class PlayHistoryService {
     private final UserService userService;
 
     public void handle(PlayHistoryMessage message) {
-        long userId = userService.getUserByDiscordId(message.discordId());
         SongResponse recentPlayedSong = songService.addSong(
                 message.title(),
                 message.uploader(),
                 message.image(),
                 message.videoId());
-        songService.addRecentPlayedSong(userId, recentPlayedSong.songId());
-        sseService.broadcast(userId, recentPlayedSong);
+        Optional<Long> userId = userService.findUserIdByDiscordId(message.discordId());
+        if (userId.isPresent()) {
+            songService.addRecentPlayedSong(userId.get(), recentPlayedSong.songId());
+            sseService.broadcast(userId.get(), recentPlayedSong);
+        } else {
+            songService.addGuestRecentPlayedSong(message.discordId(), recentPlayedSong.songId());
+        }
     }
 }
