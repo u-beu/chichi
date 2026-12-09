@@ -14,6 +14,8 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.redis.core.DefaultTypedTuple;
+import org.springframework.data.redis.core.ZSetOperations;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import java.util.*;
@@ -219,6 +221,70 @@ class SongServiceTest {
                 .save(eq(discordId), eq(songId), anyLong());
         verify(recentPlayedSongRepository, times(1))
                 .deleteOverLimit(eq(String.valueOf(discordId)), anyInt());
+    }
+
+    /**
+     * [목적] 비회원 최근 재생곡 추가 시 임시 저장과 한도 정리가 수행되는지 확인한다.
+     *
+     * [검증]
+     * 1. saveGuest가 discordId, songId와 함께 1회 호출된다.
+     * 2. deleteGuestOverLimit이 1회 호출된다.
+     */
+    @Test
+    @DisplayName("비회원 최근 재생곡 임시 저장에 성공한다.")
+    void addGuestRecentPlayedSong() {
+        long discordId = 1L;
+        long songId = 2L;
+
+        songService.addGuestRecentPlayedSong(discordId, songId);
+
+        verify(recentPlayedSongRepository, times(1))
+                .saveGuest(eq(discordId), eq(songId), anyLong());
+        verify(recentPlayedSongRepository, times(1))
+                .deleteGuestOverLimit(eq(discordId), anyInt());
+    }
+
+    /**
+     * [목적] 가입 시 비회원 임시 기록이 score를 유지한 채 회원 기록으로 이전되고 임시 키가 삭제되는지 확인한다.
+     *
+     * [검증]
+     * 1. 임시 기록의 각 곡이 원래 score로 회원 기록에 저장된다.
+     * 2. 회원 기록 한도 정리와 임시 키 삭제가 수행된다.
+     */
+    @Test
+    @DisplayName("가입 시 비회원 임시 재생 기록을 회원 기록으로 이전하고 임시 키를 삭제한다.")
+    void migrateGuestRecentPlayedSongs() {
+        long discordId = 1L;
+        long userId = 10L;
+        Set<ZSetOperations.TypedTuple<String>> guestSongs = new LinkedHashSet<>();
+        guestSongs.add(new DefaultTypedTuple<>("2", 2000.0));
+        guestSongs.add(new DefaultTypedTuple<>("1", 1000.0));
+        given(recentPlayedSongRepository.findGuestWithScores(eq(discordId))).willReturn(guestSongs);
+
+        songService.migrateGuestRecentPlayedSongs(discordId, userId);
+
+        verify(recentPlayedSongRepository).save(eq(userId), eq(2L), eq(2000L));
+        verify(recentPlayedSongRepository).save(eq(userId), eq(1L), eq(1000L));
+        verify(recentPlayedSongRepository).deleteOverLimit(eq(String.valueOf(userId)), anyInt());
+        verify(recentPlayedSongRepository).deleteGuest(eq(discordId));
+    }
+
+    /**
+     * [목적] 이전할 임시 기록이 없으면 아무 작업도 하지 않는지 확인한다.
+     *
+     * [검증]
+     * 1. 회원 기록 저장과 임시 키 삭제가 호출되지 않는다.
+     */
+    @Test
+    @DisplayName("비회원 임시 재생 기록이 없으면 이전하지 않는다.")
+    void migrateGuestRecentPlayedSongs_empty() {
+        long discordId = 1L;
+        given(recentPlayedSongRepository.findGuestWithScores(eq(discordId))).willReturn(Set.of());
+
+        songService.migrateGuestRecentPlayedSongs(discordId, 10L);
+
+        verify(recentPlayedSongRepository, never()).save(anyLong(), anyLong(), anyLong());
+        verify(recentPlayedSongRepository, never()).deleteGuest(anyLong());
     }
 
     /**

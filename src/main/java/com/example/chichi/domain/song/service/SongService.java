@@ -12,6 +12,7 @@ import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.redis.core.ZSetOperations;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -74,6 +75,34 @@ public class SongService {
                 .toEpochMilli();
         recentPlayedSongRepository.save(userId, songId, score);
         recentPlayedSongRepository.deleteOverLimit(String.valueOf(userId), RECENT_SONG_LIMIT);
+    }
+
+    @Transactional
+    public void addGuestRecentPlayedSong(Long discordId, Long songId) {
+        long score = LocalDateTime.now()
+                .atZone(ZoneId.systemDefault())
+                .toInstant()
+                .toEpochMilli();
+        recentPlayedSongRepository.saveGuest(discordId, songId, score);
+        recentPlayedSongRepository.deleteGuestOverLimit(discordId, RECENT_SONG_LIMIT);
+    }
+
+    @Transactional
+    public void migrateGuestRecentPlayedSongs(Long discordId, Long userId) {
+        Set<ZSetOperations.TypedTuple<String>> guestSongs =
+                recentPlayedSongRepository.findGuestWithScores(discordId);
+        if (guestSongs == null || guestSongs.isEmpty()) {
+            return;
+        }
+        for (ZSetOperations.TypedTuple<String> tuple : guestSongs) {
+            if (tuple.getValue() == null || tuple.getScore() == null) {
+                continue;
+            }
+            recentPlayedSongRepository.save(
+                    userId, Long.parseLong(tuple.getValue()), tuple.getScore().longValue());
+        }
+        recentPlayedSongRepository.deleteOverLimit(String.valueOf(userId), RECENT_SONG_LIMIT);
+        recentPlayedSongRepository.deleteGuest(discordId);
     }
 
     @Transactional
