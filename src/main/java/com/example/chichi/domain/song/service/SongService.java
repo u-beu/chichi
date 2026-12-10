@@ -4,8 +4,6 @@ import com.example.chichi.domain.song.dto.*;
 import com.example.chichi.domain.song.repository.recent.RecentPlayedSongRedisRepository;
 import com.example.chichi.domain.song.repository.songlike.SongLikeRepository;
 import com.example.chichi.domain.song.repository.SongRepository;
-import com.example.chichi.global.exception.ApiException;
-import com.example.chichi.global.exception.ExceptionType;
 import com.example.chichi.domain.song.entity.Song;
 import com.example.chichi.domain.song.entity.SongLike;
 import jakarta.transaction.Transactional;
@@ -46,25 +44,6 @@ public class SongService {
             );
             return new SongResponse(saved);
         }
-    }
-
-    @Transactional
-    public void removeSong(Long songId) {
-        songLikeRepository.deleteBySongId(songId);
-        songRepository.deleteById(songId);
-    }
-
-    public SongResponse getSong(Long id) {
-        Song song = songRepository.findById(id).orElseThrow(
-                () -> new ApiException(ExceptionType.SONG_NOT_FOUND));
-        return new SongResponse(song);
-    }
-
-    public CheckSongResponse isRegisteredSong(String videoId) {
-        Optional<Song> optionalSong = songRepository.findByVideoId(videoId);
-        return new CheckSongResponse(
-                optionalSong.isPresent(),
-                optionalSong.map(Song::getId).orElse(null));
     }
 
     @Transactional

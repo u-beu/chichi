@@ -22,7 +22,6 @@ public enum ExceptionType {
     USER_NOT_FOUND(UNAUTHORIZED, "비회원입니다."),
 
     //song
-    SONG_NOT_FOUND(NOT_FOUND, "미등록 노래"),
     DUPLICATE_SONG(CONFLICT, "중복된 노래");
 
     private final HttpStatus httpStatus;

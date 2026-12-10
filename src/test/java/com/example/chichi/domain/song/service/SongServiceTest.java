@@ -4,7 +4,6 @@ import com.example.chichi.domain.song.dto.*;
 import com.example.chichi.domain.song.repository.recent.RecentPlayedSongRedisRepository;
 import com.example.chichi.domain.song.repository.songlike.SongLikeRepository;
 import com.example.chichi.domain.song.repository.SongRepository;
-import com.example.chichi.global.exception.ApiException;
 import com.example.chichi.domain.song.entity.Song;
 import com.example.chichi.domain.song.entity.SongLike;
 import org.junit.jupiter.api.DisplayName;
@@ -20,9 +19,7 @@ import org.springframework.test.util.ReflectionTestUtils;
 
 import java.util.*;
 
-import static com.example.chichi.global.exception.ExceptionType.SONG_NOT_FOUND;
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyLong;
@@ -94,112 +91,6 @@ class SongServiceTest {
         SongResponse response = songService.addSong("test-title", "test-uploader", null, videoId);
 
         assertThat(response.videoId()).isEqualTo(videoId);
-    }
-
-    /**
-     * [목적] 곡 삭제 요청 시 저장소에서 해당 id로 삭제가 수행되는지 확인한다.
-     *
-     * [검증]
-     * 1. 해당 곡의 좋아요가 deleteBySongId로 함께 삭제된다.
-     * 2. deleteById가 해당 songId로 1회 호출된다.
-     */
-    @Test
-    @DisplayName("곡 삭제에 성공한다.")
-    void removeSong() {
-        long songId = 1L;
-
-        songService.removeSong(songId);
-
-        verify(songLikeRepository, times(1)).deleteBySongId(eq(songId));
-        verify(songRepository, times(1)).deleteById(eq(songId));
-    }
-
-    /**
-     * [목적] 존재하는 곡 id로 조회하면 곡 정보가 반환되는지 확인한다.
-     *
-     * [검증]
-     * 1. 응답의 songId와 videoId가 저장된 곡과 일치한다.
-     */
-    @Test
-    @DisplayName("곡 조회에 성공한다.")
-    void getSong() {
-        String videoId = "test-videoId";
-        long songId = 2L;
-        Song song = Song.builder()
-                .title("test-title")
-                .uploader("test-uploader")
-                .videoId(videoId)
-                .build();
-        ReflectionTestUtils.setField(song, "id", songId);
-        given(songRepository.findById(eq(songId))).willReturn(Optional.of(song));
-
-        SongResponse response = songService.getSong(songId);
-
-        assertThat(response.songId()).isEqualTo(songId);
-        assertThat(response.videoId()).isEqualTo(videoId);
-    }
-
-    /**
-     * [목적] 존재하지 않는 곡 조회 시 예외가 발생하는지 확인한다.
-     *
-     * [검증]
-     * 1. ApiException이 발생한다.
-     * 2. 메시지가 SONG_NOT_FOUND와 일치한다.
-     */
-    @Test
-    @DisplayName("곡을 찾을 수 없으면 곡 조회에 실패한다.")
-    void getSong_fail() {
-        long songId = 1L;
-        given(songRepository.findById(eq(songId))).willReturn(Optional.empty());
-
-        assertThatExceptionOfType(ApiException.class)
-                .isThrownBy(() -> songService.getSong(songId))
-                .withMessage(SONG_NOT_FOUND.getMessage());
-    }
-
-    /**
-     * [목적] 등록된 곡의 videoId로 등록 여부를 확인하면 song id가 반환되는지 확인한다.
-     *
-     * [검증]
-     * 1. isRegistered가 true이다.
-     * 2. songId가 저장된 곡의 id와 일치한다.
-     */
-    @Test
-    @DisplayName("등록된 곡이면 song id를 반환한다.")
-    void isRegisteredSong_return_songId() {
-        String videoId = "test-videoId";
-        long songId = 2L;
-        Song song = Song.builder()
-                .title("test-title")
-                .uploader("test-uploader")
-                .videoId(videoId)
-                .build();
-        ReflectionTestUtils.setField(song, "id", songId);
-        given(songRepository.findByVideoId(eq(videoId))).willReturn(Optional.of(song));
-
-        CheckSongResponse response = songService.isRegisteredSong(videoId);
-
-        assertThat(response.isRegistered()).isTrue();
-        assertThat(response.songId()).isEqualTo(songId);
-    }
-
-    /**
-     * [목적] 등록되지 않은 곡의 videoId로 등록 여부를 확인하면 song id가 반환되지 않는지 확인한다.
-     *
-     * [검증]
-     * 1. isRegistered가 false이다.
-     * 2. songId가 null이다.
-     */
-    @Test
-    @DisplayName("등록된 곡이 아니면 song id를 반환하지 않는다.")
-    void isRegisteredSong_return_null() {
-        String videoId = "test-videoId";
-        given(songRepository.findByVideoId(eq(videoId))).willReturn(Optional.empty());
-
-        CheckSongResponse response = songService.isRegisteredSong(videoId);
-
-        assertThat(response.isRegistered()).isFalse();
-        assertThat(response.songId()).isNull();
     }
 
     /**

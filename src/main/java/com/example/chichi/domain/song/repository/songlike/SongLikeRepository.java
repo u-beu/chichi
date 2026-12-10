@@ -7,5 +7,4 @@ import java.util.Optional;
 
 public interface SongLikeRepository extends JpaRepository<SongLike, Long>, SongLikeRepositoryCustom {
     Optional<SongLike> findByUserIdAndSongId(Long userId, Long songId);
-    void deleteBySongId(Long songId);
 }
