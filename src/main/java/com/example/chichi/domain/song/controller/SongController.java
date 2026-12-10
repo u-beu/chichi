@@ -4,7 +4,6 @@ import com.example.chichi.config.auth.customAnnotation.AuthUserId;
 import com.example.chichi.domain.song.dto.*;
 import com.example.chichi.global.ApiResponse;
 import com.example.chichi.domain.song.service.SongService;
-import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -14,51 +13,6 @@ import org.springframework.web.bind.annotation.*;
 public class SongController {
 
     private final SongService songService;
-
-    @PostMapping("/api/songs")
-    public ResponseEntity<ApiResponse<SongResponse>> addSong(@RequestBody @Valid AddSongRequest request) {
-        SongResponse response = songService.addSong(
-                request.title(),
-                request.uploader(),
-                request.image(),
-                request.videoId());
-        return ResponseEntity.ok(
-                ApiResponse.ok("곡 등록에 성공하였습니다.", response)
-        );
-    }
-
-    @DeleteMapping("/api/songs/{song-id}")
-    public ResponseEntity<ApiResponse<String>> removeSong(@PathVariable("song-id") Long songId) {
-        songService.removeSong(songId);
-        return ResponseEntity.ok(
-                ApiResponse.ok("곡 삭제에 성공하였습니다.")
-        );
-    }
-
-    @GetMapping("/api/songs/{song-id}")
-    public ResponseEntity<ApiResponse<SongResponse>> getSong(@PathVariable("song-id") Long songId) {
-        SongResponse response = songService.getSong(songId);
-        return ResponseEntity.ok(
-                ApiResponse.ok("곡 조회에 성공하였습니다", response)
-        );
-    }
-
-    @GetMapping("/api/songs/{video-id}/check")
-    public ResponseEntity<ApiResponse<CheckSongResponse>> isRegisteredSong(@PathVariable("video-id") String videoId) {
-        CheckSongResponse response = songService.isRegisteredSong(videoId);
-        return ResponseEntity.ok(
-                ApiResponse.ok("등록된 곡 여부 조회에 성공하였습니다", response)
-        );
-    }
-
-    @PostMapping("/api/users/me/recent-played-songs/{song-id}")
-    public ResponseEntity<ApiResponse<String>> addRecentPlayedSong(@PathVariable("song-id") Long songId,
-                                                                   @AuthUserId Long userId) {
-        songService.addRecentPlayedSong(userId, songId);
-        return ResponseEntity.ok(
-                ApiResponse.ok("최근 재생곡 추가에 성공하였습니다.")
-        );
-    }
 
     @DeleteMapping("/api/users/me/recent-played-songs/{song-id}")
     public ResponseEntity<ApiResponse<String>> removeRecentPlayedSong(@PathVariable("song-id") Long songId,
